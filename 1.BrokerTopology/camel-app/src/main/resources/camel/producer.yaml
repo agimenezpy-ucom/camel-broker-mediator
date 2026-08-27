@@ -1,0 +1,25 @@
+- restConfiguration:
+    component: platform-http
+    host: 0.0.0.0
+    port: 8080
+
+- rest:
+    path: /process
+    post:
+      - path: /
+        to: direct:post-process
+
+- route:
+    id: post-process
+    from:
+      uri: direct:post-process
+      steps:
+        - log:
+            message: "Received order: ${body}"
+        - to:
+            uri: jms:queue:orders.inbound
+        - setBody:
+            simple: '{"status":"Order queued for processing"}'
+        - marshal:
+            json:
+              library: Jackson

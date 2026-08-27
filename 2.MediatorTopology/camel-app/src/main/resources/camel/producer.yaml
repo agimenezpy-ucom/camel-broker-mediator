@@ -1,0 +1,25 @@
+- restConfiguration:
+    component: platform-http
+    host: 0.0.0.0
+    port: 8080
+
+- rest:
+    path: /process
+    post:
+      - path: /
+        to: direct:orchestrate
+
+- route:
+    id: rest-to-mediator
+    from:
+      uri: direct:orchestrate
+      steps:
+        - log:
+            message: "Received process request: ${body}"
+        - to:
+            uri: jms:queue:mediator.work
+        - setBody:
+            simple: '{"status":"Order processing started"}'
+        - marshal:
+            json:
+              library: Jackson

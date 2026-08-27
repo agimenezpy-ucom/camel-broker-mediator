@@ -1,0 +1,12 @@
+rootProject.name = 'camel-broker-mediator'
+
+def modules = [
+    'broker-topology'  : '1.BrokerTopology/camel-app',
+    'mediator-topology': '2.MediatorTopology/camel-app'
+]
+
+modules.each { projectName, projectDirectory ->
+    def projectPath = ":${projectName}"
+    include projectPath
+    project(projectPath).projectDir = file(projectDirectory)
+}

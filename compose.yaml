@@ -1,0 +1,49 @@
+services:
+  artemis:
+    image: apache/activemq-artemis:latest-alpine
+    container_name: artemis-broker-mediator
+    environment:
+      ARTEMIS_USER: admin
+      ARTEMIS_PASSWORD: admin123
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8161"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - broker-mediator-net
+
+  broker-topology:
+    build:
+      context: ./1.BrokerTopology/camel-app
+      dockerfile: Dockerfile
+    container_name: broker-topology
+    depends_on:
+      artemis:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    networks:
+      - broker-mediator-net
+    restart: unless-stopped
+
+  mediator-topology:
+    build:
+      context: ./2.MediatorTopology/camel-app
+      dockerfile: Dockerfile
+    container_name: mediator-topology
+    depends_on:
+      artemis:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+    networks:
+      - broker-mediator-net
+    restart: unless-stopped
+
+networks:
+  broker-mediator-net:
+    driver: bridge
